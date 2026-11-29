@@ -84,19 +84,6 @@ export const getDiagramVersionList = async (
   return response.data;
 };
 
-/** 【Read】 특정 버전 — GET /diagrams/{id}/versions/{n} (모델 JSON 포함) */
-export const getDiagramVersion = async (
-  diagramId: number,
-  versionNumber: number,
-  abortSignal?: AbortSignal,
-): Promise<DiagramVersion> => {
-  const response = await selectedHttpClient.get<ApiResponse<DiagramVersion>>(
-    `/diagrams/${diagramId}/versions/${versionNumber}`,
-    { abortSignal },
-  );
-  return response.data;
-};
-
 /** 이전 버전으로 되돌리기 — POST /diagrams/{id}/versions/{n}/restore */
 export const restoreDiagramVersion = async (
   diagramId: number,

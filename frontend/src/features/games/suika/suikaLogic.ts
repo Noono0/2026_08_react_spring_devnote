@@ -232,6 +232,3 @@ const mergeTouching = (fruits: Fruit[], startId: number) => {
   if (count === 0) return { fruits, nextId, score, count };
   return { fruits: [...fruits.filter((fruit) => !used.has(fruit.id)), ...created], nextId, score, count };
 };
-
-/** 모든 과일이 거의 멈췄는지(테스트·연출용) */
-export const isSettled = (world: SuikaWorld) => world.fruits.every((fruit) => Math.hypot(fruit.vx, fruit.vy) < 5);

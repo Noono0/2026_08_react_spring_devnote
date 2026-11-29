@@ -48,8 +48,6 @@ export const medalByStandard = (event: OlympicEventId, mark: number | null): Med
 
 export const medalLabel: Record<Medal, string> = { GOLD: "🥇 금", SILVER: "🥈 은", BRONZE: "🥉 동" };
 
-export const isOlympicEventId =(value: string): value is OlympicEventId => olympicEventIds.some((id) => id === value);
-
 /** 10530 → "10.53초", 745 → "7.45m", null → "기록 없음" */
 export const formatMark = (event: OlympicEventId, mark: number | null): string => {
   if (mark === null) return "기록 없음";

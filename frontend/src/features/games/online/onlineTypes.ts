@@ -73,7 +73,6 @@ const omokSchema = z.object({
 });
 
 /** 테트리스 대전 판 요약: 보이는 20줄 × 10칸 = 200글자("." 빈칸, I·O·T·S·Z·J·L 블록, G 방해 줄) */
-export const TETRIS_BOARD_TEXT_LENGTH = 200;
 const tetrisPlayerSchema = z.object({
   seatIndex: z.number().int(),
   nickname: z.string(),
@@ -91,7 +90,6 @@ const tetrisSchema = z.object({
 });
 
 /** 뿌요뿌요 대전 판 요약: 보이는 12줄 × 6칸 = 72글자("." 빈칸, R·G·B·Y·P 색, N 방해 뿌요) */
-export const PUYO_BOARD_TEXT_LENGTH = 72;
 const puyoPlayerSchema = z.object({
   seatIndex: z.number().int(),
   nickname: z.string(),

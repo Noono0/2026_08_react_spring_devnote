@@ -2,6 +2,12 @@
 
 [문서 목록으로](../README.md) · [작업 규칙](../AGENTS.md) · [검증 명령](verification.md)
 
+## 2026-11-29 — 사용하지 않는 프론트엔드 코드 제거
+
+- knip 분석과 전체 검색으로 어디에서도 참조하지 않는 export를 확인해 제거했습니다: `isOlympicEventId`, `TETRIS_BOARD_TEXT_LENGTH`, `PUYO_BOARD_TEXT_LENGTH`(온라인 타입·뿌요 로직 두 곳), `COLOR_COUNTS`, `isSettled`, `resolveMockRequestBody`, `resetSelectedDataSource`, `useDiagramVersionQuery`. 훅 제거로 함께 미사용이 된 `getDiagramVersion` API 함수와 `diagramQueryKeys.version` 키도 제거했습니다. 백엔드 `GET /diagrams/{id}/versions/{n}`은 유지하며 [다이어그램 문서](diagram-designer.md)의 미구현 안내를 맞췄습니다.
+- 파일 안에서만 쓰는 export(상수·타입 약 170개)는 동작에 영향이 없어 이번 범위에서 제외했습니다. 백엔드 `*Entity` 클래스는 코드 참조가 없지만 스키마 반영·검증용이라 유지합니다.
+- 검증: ESLint·TypeScript·Vite 운영 빌드, 전체 Vitest 170파일 848개를 통과했습니다. E2E와 백엔드 테스트는 백엔드 변경이 없어 실행하지 않았습니다.
+
 ## 2026-11-18 — 크롤러 실행 이력 CSV·가독성 개선
 
 - 인수한 `CrawlerConfigurationBoard.tsx`, `WebCrawlerPage.test.tsx`, `global.css`, `docs/crawler.md` 변경을 검토했습니다. 실행 이력에서 결과 화면을 열지 않고 전체 CSV를 내려받으며 파일명에 이력 번호를 포함합니다. 시작~종료 시각과 성공·실패 양쪽의 소요 시간을 표시하고 편집 화면 복귀 버튼을 `결과목록보기`로 맞췄습니다. 기존 공통 CSV 생성·다운로드 도우미와 이력 상세 API를 재사용합니다.

@@ -154,6 +154,6 @@ React Flow와 html-to-image는 202 KB(gzip 67 KB)짜리 별도 청크로 빠져,
 - **노드 편집 UI**: 테이블명·컬럼 추가/수정은 현재 SQL 붙여넣기로만 가능합니다.
   캔버스에서 직접 컬럼을 편집하는 인라인 폼이 있으면 좋습니다.
 - **버전 미리보기**: 버전 목록에서 바로 복원할 수 있지만, 복원 전에 그 버전을 캔버스로 미리 보는 화면은 없습니다.
-  (`useDiagramVersionQuery` 훅은 준비되어 있어 화면만 붙이면 됩니다.)
+  (백엔드 `GET /diagrams/{id}/versions/{n}`은 있으므로 프론트에 조회 함수·훅과 화면을 추가하면 됩니다.)
 - **AI 자연어 → ERD**: 요구사항 Priority 4. 미구현입니다.
 - **Developer Workspace (Monaco)**: 요구사항 Priority 2. 미구현입니다.

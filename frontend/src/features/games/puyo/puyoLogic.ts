@@ -29,7 +29,6 @@ export const POP_SIZE = 4;
 export const PREVIEW_COUNT = 2;
 export const NUISANCE_SCORE = 70;
 export const MAX_NUISANCE_PER_LOCK = 30;
-export const PUYO_BOARD_TEXT_LENGTH = PUYO_VISIBLE_ROWS * PUYO_COLS;
 
 export type ColorPuyo = "R" | "G" | "B" | "Y" | "P";
 export type PuyoCell = ColorPuyo | "N" | null;
@@ -39,7 +38,6 @@ export type PairRotation = 0 | 1 | 2 | 3;
 export type RotationDirection = "CW" | "CCW";
 export type PuyoStatus = "READY" | "PLAYING" | "PAUSED" | "GAME_OVER";
 
-export const COLOR_COUNTS = [3, 4, 5] as const;
 export const COLORS_BY_COUNT: Record<ColorCount, readonly ColorPuyo[]> = {
   3: ["R", "G", "B"],
   4: ["R", "G", "B", "Y"],

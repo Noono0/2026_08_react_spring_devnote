@@ -13,7 +13,6 @@ import {
   deleteDiagram,
   getDiagramDetail,
   getDiagramList,
-  getDiagramVersion,
   getDiagramVersionList,
   restoreDiagramVersion,
   updateDiagram,
@@ -34,8 +33,6 @@ export const diagramQueryKeys = {
   details: () => [...diagramQueryKeys.all, "detail"] as const,
   detail: (diagramId: number) => [...diagramQueryKeys.details(), diagramId] as const,
   versions: (diagramId: number) => [...diagramQueryKeys.all, "versions", diagramId] as const,
-  version: (diagramId: number, versionNumber: number) =>
-    [...diagramQueryKeys.versions(diagramId), versionNumber] as const,
 };
 
 /** 목록 조회. 페이지를 넘길 때 화면이 깜빡이지 않도록 이전 데이터를 유지한다. */
@@ -62,16 +59,6 @@ export const useDiagramVersionListQuery = (diagramId: number | undefined) =>
     queryKey: diagramQueryKeys.versions(diagramId ?? 0),
     queryFn: ({ signal }) => getDiagramVersionList(diagramId as number, signal),
     enabled: diagramId !== undefined && Number.isSafeInteger(diagramId) && diagramId > 0,
-  });
-
-/** 특정 버전의 모델까지 조회한다. 미리보기를 열 때만 사용한다. */
-export const useDiagramVersionQuery = (diagramId: number | undefined, versionNumber: number | undefined) =>
-  useQuery({
-    queryKey: diagramQueryKeys.version(diagramId ?? 0, versionNumber ?? 0),
-    queryFn: ({ signal }) => getDiagramVersion(diagramId as number, versionNumber as number, signal),
-    enabled:
-      diagramId !== undefined && diagramId > 0
-      && versionNumber !== undefined && versionNumber > 0,
   });
 
 export const useCreateDiagramMutation = () => {

@@ -1,6 +1,6 @@
 import type { ApiWorkspaceKeyValue, ApiWorkspaceRequest, ApiWorkspaceResponse } from "@/features/utility/types/apiWorkspaceTypes";
 import type { MockApiResponseStep, MockApiScenario } from "@/features/utility/types/mockApiTypes";
-import { createWorkspaceId, resolveEnvironmentTemplate } from "@/features/utility/utils/apiWorkspaceUtils";
+import { createWorkspaceId } from "@/features/utility/utils/apiWorkspaceUtils";
 
 // mockApiEngine.ts — 브라우저 안에서만 동작하는 "가짜 API 서버"(Mock API 시나리오 도구 + API 작업 공간의 Mock 모드)
 // 시나리오(메서드 + 경로 + 응답 목록)는 localStorage에, 순서 응답(SEQUENCE)의 호출 횟수는 sessionStorage에 둔다.
@@ -98,10 +98,4 @@ export const executeMockApiRequest = async (
     receivedAt: new Date().toISOString(),
     downloadBlob: new Blob([bodyBytes], { type: step.contentType }),
   };
-};
-
-// 요청 본문 안의 {{변수}}를 환경 값으로 바꾼 뒤 bodyIncludes 조건 비교에 쓴다.
-export const resolveMockRequestBody = (request: ApiWorkspaceRequest, environmentValues: Array<{ key: string; value: string; enabled: boolean }>): string => {
-  if (!request.bodyText) return "";
-  return resolveEnvironmentTemplate(request.bodyText, environmentValues.map((item) => ({ ...item, id: item.key, secret: false }))).value;
 };

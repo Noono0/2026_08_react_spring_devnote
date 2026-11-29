@@ -79,16 +79,3 @@ export const getSelectedDataSource = (): DataSourceMode => {
 export const saveSelectedDataSource = (dataSource: DataSourceMode): void => {
   localStorage.setItem(DATA_SOURCE_STORAGE_KEY, dataSource);
 };
-
-/**
- * 사용자의 선택을 지워서 .env 기본값으로 되돌린다.
- *
- * removeItem은 "키 자체를 삭제"한다.
- * setItem(key, "")로 빈 문자열을 넣는 것과는 다르다.
- * 빈 문자열을 넣으면 키는 남아 있어서 getItem이 null이 아닌 ""를 돌려주고,
- * 위의 isDataSourceMode 검사에서 걸러지긴 하지만 의도가 불분명해진다.
- * "없앤다"는 뜻이면 정직하게 removeItem을 쓰자.
- */
-export const resetSelectedDataSource = (): void => {
-  localStorage.removeItem(DATA_SOURCE_STORAGE_KEY);
-};
