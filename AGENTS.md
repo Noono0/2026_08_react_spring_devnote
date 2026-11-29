@@ -83,6 +83,10 @@
   Add or update tests for relevant business rules, authorization, version conflicts, and persistence behavior.
 - 스키마, 초기 데이터, Mapper XML, DTO, Java 타입을 서로 일치시킨다.
   Keep the schema, seed data, mapper XML, DTOs, and Java types synchronized.
+- `.sql` 파일은 테이블 생성용 `schema.sql`과 기초 데이터(회원·등급·권한)용 `data.sql`만 둔다. 예시·샘플 데이터나 기존 DB를 고치는 마이그레이션 SQL 파일을 새로 만들지 않는다.
+  Keep only `schema.sql` (table creation) and `data.sql` (basic seed data: members, grades, permissions). Do not add sample data or migration SQL files for existing databases.
+- 기존 DB에 필요한 쿼리(ALTER·UPDATE·데이터 이전 등)는 쿼리문을 먼저 사용자에게 보여 주고, 사용자가 실행하라고 한 뒤에만 대상 DB에 직접 실행한다.
+  For queries an existing database needs (ALTER, UPDATE, data moves), show the query to the user first and run it directly on the target database only after the user approves.
 
 ## 검증 / Verification
 

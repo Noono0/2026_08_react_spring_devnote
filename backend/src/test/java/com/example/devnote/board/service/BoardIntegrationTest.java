@@ -5,15 +5,12 @@ import com.example.devnote.board.dto.BoardDtos.*;
 import com.example.devnote.board.dto.CalendarHolidayDtos.HolidayRequest;
 import com.example.devnote.board.dto.CalendarHolidayDtos.HolidayKind;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -39,7 +36,6 @@ import org.springframework.http.MediaType;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
-import javax.sql.DataSource;
 
 /** 실제 MySQL과 MyBatis Mapper로 게시판 CRUD, 기간 조회, 기존 날짜 마이그레이션을 확인한다. */
 @SpringBootTest(classes = DevNoteApplication.class)
@@ -312,65 +308,8 @@ class BoardIntegrationTest {
             .content("{\"title\":\"제목\",\"content\":\"메모\"}")).andExpect(status().isBadRequest());
     }
 
-    @Test void todoMigrationCanBeReappliedWithoutLosingPrivatePosts(@Autowired DataSource dataSource) throws Exception {
-        var todo = todoService.create(TodoOwner.member(2L), new TodoRequest("마이그레이션 보존", "개인 메모", false, null));
-        try (var connection = dataSource.getConnection()) {
-            var migration = new FileSystemResource("../scripts/migrations/2026-11-16-board-todos.sql");
-            ScriptUtils.executeSqlScript(connection, migration);
-            ScriptUtils.executeSqlScript(connection, migration);
-        }
-        assertThat(todoService.detail(TodoOwner.member(2L), todo.todoId()).content()).isEqualTo("개인 메모");
-    }
     @Autowired CalendarHolidayService calendarHolidayService;
     @Autowired com.example.devnote.board.dao.CalendarHolidayCacheDao holidayCacheDao;
-
-    @BeforeAll static void migratesLegacySingleDateWithoutLosingThePost(
-        @Autowired BoardService boardService, @Autowired JdbcTemplate jdbcTemplate,
-        @Autowired DataSource dataSource, @Autowired ObjectMapper objectMapper, @Autowired TodoService todoService
-    ) throws Exception {
-        // 이 클래스 전용 Testcontainers DB를 이전 스키마로 만든 뒤 실제 마이그레이션을 두 번 실행한다.
-        LocalDate date = LocalDate.of(2020, 1, 15);
-        PostRequest legacyInput = new PostRequest("기존 단일 날짜", objectMapper.createObjectNode().put("type", "doc"),
-            "<p>일정 내용</p>", "일정 내용", null, false, null, date, null, null);
-        PostDetail legacy = boardService.create(BoardType.CALENDAR, legacyInput, 2L);
-        jdbcTemplate.execute("ALTER TABLE board_calendar_dates DROP COLUMN event_end_date");
-        jdbcTemplate.execute("DROP TABLE board_popup_settings");
-        jdbcTemplate.execute("DROP TABLE calendar_holidays");
-        jdbcTemplate.execute("DROP TABLE calendar_holiday_cache");
-        var migration = new FileSystemResource("../scripts/migrations/2026-11-13-board-calendar-period.sql");
-        try (var connection = dataSource.getConnection()) {
-            ScriptUtils.executeSqlScript(connection, migration);
-            ScriptUtils.executeSqlScript(connection, migration);
-            var popupMigration = new FileSystemResource("../scripts/migrations/2026-11-13-board-popups.sql");
-            ScriptUtils.executeSqlScript(connection, popupMigration);
-            ScriptUtils.executeSqlScript(connection, popupMigration);
-            var holidayMigration = new FileSystemResource("../scripts/migrations/2026-11-13-calendar-holidays.sql");
-            ScriptUtils.executeSqlScript(connection, holidayMigration);
-            ScriptUtils.executeSqlScript(connection, holidayMigration);
-            var cacheMigration = new FileSystemResource("../scripts/migrations/2026-11-13-calendar-holiday-cache.sql");
-            ScriptUtils.executeSqlScript(connection, cacheMigration);
-            ScriptUtils.executeSqlScript(connection, cacheMigration);
-        }
-        PostDetail restored = boardService.detail(BoardType.CALENDAR, legacy.postId(), 2L);
-        assertThat(restored.title()).isEqualTo("기존 단일 날짜");
-        assertThat(restored.eventDate()).isEqualTo(date);
-        assertThat(restored.eventEndDate()).isEqualTo(date);
-        boardService.delete(BoardType.CALENDAR, legacy.postId(), 2L);
-        var legacyTodo = todoService.create(TodoOwner.member(2L), new TodoRequest("기존 회원 TODO", "보존할 메모", false, null));
-        jdbcTemplate.execute("DROP TABLE board_todo_push_deliveries");
-        jdbcTemplate.execute("DROP TABLE board_todo_push_subscriptions");
-        jdbcTemplate.execute("ALTER TABLE board_todos DROP CHECK ck_board_todo_owner, DROP FOREIGN KEY fk_board_todo_guest, DROP INDEX idx_board_todo_guest_state, DROP COLUMN guest_id, MODIFY COLUMN author_id BIGINT NOT NULL");
-        jdbcTemplate.execute("DROP TABLE board_todo_guests");
-        try (var connection = dataSource.getConnection()) {
-            var guestMigration = new FileSystemResource("../scripts/migrations/2026-11-16-todo-guests.sql");
-            ScriptUtils.executeSqlScript(connection, guestMigration);
-            ScriptUtils.executeSqlScript(connection, guestMigration);
-            var pushMigration = new FileSystemResource("../scripts/migrations/2026-11-16-todo-web-push.sql");
-            ScriptUtils.executeSqlScript(connection, pushMigration);
-            ScriptUtils.executeSqlScript(connection, pushMigration);
-        }
-        assertThat(todoService.detail(TodoOwner.member(2L), legacyTodo.todoId()).content()).isEqualTo("보존할 메모");
-    }
 
     @Test void persistsOfficialApiDataAcrossServiceInstancesAndUpdatesTheSameYear() throws Exception {
         var date = LocalDate.of(2040, 1, 1);

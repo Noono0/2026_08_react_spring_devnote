@@ -528,7 +528,7 @@ P6Spy는 JDBC에 바인딩된 파라미터가 반영된 SQL을 보여줍니다. 
 ```text
 backend/src/main/resources
 ├── schema.sql   # 현재 전체 테이블 구조
-└── data.sql     # 기본 연습 데이터
+└── data.sql     # 기초 데이터(회원·등급·권한)
 ```
 
 Docker 로컬 환경은 기존 연습용 MySQL Volume에 새 Entity 컬럼이 빠져 있어도 시작할 수 있도록 다음 값을 기본으로 사용합니다.

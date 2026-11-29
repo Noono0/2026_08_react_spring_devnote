@@ -67,11 +67,6 @@ public class DocumentDaoImpl implements DocumentDao {
     }
 
     @Override
-    public void updateDocumentScope(Long documentId, String documentScope) {
-        sqlSessionTemplate.update(NAMESPACE + "updateDocumentScope", Map.of("documentId", documentId, "documentScope", documentScope));
-    }
-
-    @Override
     public void insertDocumentHistory(DocumentHistoryCreateParameter parameter) {
         sqlSessionTemplate.insert(NAMESPACE + "insertDocumentHistory", parameter);
     }

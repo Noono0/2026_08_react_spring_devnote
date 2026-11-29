@@ -28,7 +28,6 @@ public interface DocumentDao {
     int updateDocument(DocumentUpdateParameter parameter);
     int softDeleteDocument(Long documentId, Long memberId, String documentScope);
     int restoreDocument(Long documentId, Long memberId, String documentScope);
-    void updateDocumentScope(Long documentId, String documentScope);
     void insertDocumentHistory(DocumentHistoryCreateParameter parameter);
     List<DocumentHistoryResponse> selectDocumentHistories(Long documentId);
     void deleteDocumentAttachments(Long documentId);

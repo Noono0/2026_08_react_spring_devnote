@@ -201,14 +201,6 @@
           AND use_yn = 'N'
     </update>
 
-    <!-- 서버 시작 시 예시 글(101·102)을 HISTORY 범위로 맞춘다(InitialHistoryDocumentInitializer). 사용자가 지운 글은 건드리지 않는다. -->
-    <update id="updateDocumentScope">
-        UPDATE documents
-        SET document_scope = #{documentScope}, use_yn = 'Y'
-        WHERE document_id = #{documentId}
-          AND deleted_at IS NULL
-    </update>
-
     <!-- 수정 "전" 스냅샷을 이력 테이블에 저장한다. version_number는 이전 버전 번호다. -->
     <insert id="insertDocumentHistory"
             parameterType="com.example.devnote.document.dao.parameter.DocumentHistoryCreateParameter">

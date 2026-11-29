@@ -37,7 +37,7 @@
 
 프론트는 TanStack Query의 소유자별 캐시 키를 사용하고 계정·브라우저 소유자가 바뀌면 편집 폼을 새로 생성합니다. 로그인·로그아웃 때 개인 조회를 취소하고 캐시를 제거합니다. 학습할 때는 브라우저 두 개에서 목록을 열고, 상대 항목 번호를 API에 직접 넣어도 조회·변경할 수 없는지 확인합니다.
 
-새 DB는 `schema.sql`로 TODO·비회원·알림 예약·푸시 구독·기기별 발송 테이블을 생성합니다. **기존 DB는 배포 전에 `scripts/migrations/2026-11-16-board-todos.sql` → `scripts/migrations/2026-11-16-todo-guests.sql` → `scripts/migrations/2026-11-16-todo-web-push.sql` 순서로 적용**합니다. 기존 글을 보존하며 재실행할 수 있습니다. 기본 단계의 로컬 상태 할 일 실습(`/react/todos`)은 별도입니다.
+새 DB는 `schema.sql`로 TODO·비회원·알림 예약·푸시 구독·기기별 발송 테이블을 생성합니다. 기존 DB에 구조 변경이 필요하면 [기존 DB 구조 변경](deployment.md#기존-db-구조-변경) 절차를 따릅니다. 기본 단계의 로컬 상태 할 일 실습(`/react/todos`)은 별도입니다.
 
 ### 여러 시간의 웹 푸시 알림
 
@@ -143,24 +143,8 @@ API 조회·XML 검증은 [`KoreanHolidayApiClient.java`](../backend/src/main/ja
 
 에디터 HTML은 상세 화면에서 `sanitizeRichTextHtml`로 정리한 뒤 렌더링합니다. 대표 이미지와 본문에 올린 이미지는 작성자가 올린 파일인지 서버에서 확인하고, 저장 후 임시 상태를 활성 상태로 바꿉니다.
 
-API 연동 버전에서는 [`2026-11-13-calendar-holiday-cache.sql`](../scripts/migrations/2026-11-13-calendar-holiday-cache.sql)도 대상 DB에 먼저 적용합니다. 새 DB는 `schema.sql`에 포함되어 있습니다. 공식 API 저장본과 관리자 추가 휴일은 서로 다른 테이블을 사용하므로 자동 갱신이 관리자 휴일을 덮어쓰지 않습니다.
+공휴일 저장 테이블은 `schema.sql`에 포함되어 있습니다. 공식 API 저장본과 관리자 추가 휴일은 서로 다른 테이블을 사용하므로 자동 갱신이 관리자 휴일을 덮어쓰지 않습니다.
 
-## 기존 DB에 기간 컬럼 적용
+## 기존 DB와 기간 컬럼
 
-새 DB는 `schema.sql`로 기간 컬럼까지 생성됩니다. **기존 로컬·운영 DB에서는 새 백엔드를 시작하기 전에** [`2026-11-13-board-calendar-period.sql`](../scripts/migrations/2026-11-13-board-calendar-period.sql)을 해당 DB에 한 번 실행합니다. `SQL_INIT_MODE=always`나 JPA의 `update`만으로는 기존 MyBatis 전용 테이블에 컬럼이 추가되지 않습니다.
-
-로컬 Docker Compose의 MySQL을 사용한다면 저장소 루트에서 실행합니다. 운영 DB에는 해당 서버의 DB 접속 방식으로 같은 SQL 파일을 실행하며, 이 로컬 명령이 운영 DB를 변경하지는 않습니다.
-
-```powershell
-# Windows PowerShell
-Get-Content -Raw scripts/migrations/2026-11-13-board-calendar-period.sql | docker compose exec -T mysql sh -c 'exec mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'
-```
-
-```sh
-# macOS / Linux / Git Bash
-docker compose exec -T mysql sh -c 'exec mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < scripts/migrations/2026-11-13-board-calendar-period.sql
-```
-
-스크립트는 컬럼 존재 여부를 확인하므로 재실행할 수 있습니다. 기존 날짜와 글은 수정하지 않으며, 종료일이 비어 있는 기존 글은 Mapper의 `COALESCE`로 시작일과 같은 종료일을 반환합니다. MySQL 통합 테스트는 이전 테이블에 마이그레이션을 두 번 적용한 뒤 기존 글의 보존과 기간 조회·수정·삭제를 확인합니다.
-
-팝업 기능을 추가한 버전에서는 [`2026-11-13-board-popups.sql`](../scripts/migrations/2026-11-13-board-popups.sql), 공휴일·휴일 관리 버전에서는 [`2026-11-13-calendar-holidays.sql`](../scripts/migrations/2026-11-13-calendar-holidays.sql)도 새 백엔드 시작 전에 대상 DB에 적용합니다. 위 명령의 파일 이름을 해당 파일로 바꾸면 됩니다. 모두 재실행할 수 있으며 기존 글·날짜·휴일은 변경하지 않습니다. 새 DB는 `schema.sql`에 모든 변경이 포함되어 있습니다. 통합 목록은 기존 일반·공지·Q&A 데이터를 그대로 조회하므로 별도 데이터 변환이 필요하지 않습니다.
+새 DB는 `schema.sql`로 기간 컬럼까지 생성됩니다. 종료일이 비어 있는 기존 글은 Mapper의 `COALESCE`로 시작일과 같은 종료일을 반환합니다. 기존 DB에 컬럼이 없다면 [기존 DB 구조 변경](deployment.md#기존-db-구조-변경) 절차로 적용합니다. 통합 목록은 기존 일반·공지·Q&A 데이터를 그대로 조회하므로 별도 데이터 변환이 필요하지 않습니다.

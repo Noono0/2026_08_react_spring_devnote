@@ -2,6 +2,12 @@
 
 [문서 목록으로](../README.md) · [작업 규칙](../AGENTS.md) · [검증 명령](verification.md)
 
+## 2026-11-29 — SQL 파일을 스키마·기초 데이터로 축소
+
+- `.sql` 파일은 `schema.sql`(테이블 생성)과 `data.sql`(회원·등급·권한 기초 데이터)만 남겼습니다. 운영 DB에 이미 적용된 `scripts/migrations/` 7개(2026-11-13 달력 기간·팝업·휴일·휴일 캐시, 2026-11-16 TODO·비회원·웹 푸시)를 삭제했습니다.
+- `data.sql`에서 예시 투표·문서·포트폴리오 섹션, 예전 역할 정리 `UPDATE`, 이전 투표 테이블(`poll_votes`)의 ballot 이전 쿼리를 제거했습니다. 새 DB에는 예시 글이 생기지 않습니다. 기존 DB의 행은 바뀌지 않습니다. 예시 글(101·102)의 범위를 맞추던 `InitialHistoryDocumentInitializer`와 그 전용 DAO·Mapper `updateDocumentScope`도 제거했습니다. `poll_votes` 테이블 정의는 기존 DB 호환을 위해 `schema.sql`에 남겼습니다.
+- 마이그레이션 파일을 실행하던 백엔드 테스트 3개(`BoardIntegrationTest`의 TODO 재적용·이전 스키마 `@BeforeAll`, `TodoPushIntegrationTest`의 재적용)를 제거했습니다. 앞으로 기존 DB 변경은 쿼리문을 확인받은 뒤 직접 실행합니다([기존 DB 구조 변경](deployment.md#기존-db-구조-변경), `AGENTS.md` 백엔드 규칙).
+
 ## 2026-11-29 — 사용하지 않는 프론트엔드 코드 제거
 
 - knip 분석과 전체 검색으로 어디에서도 참조하지 않는 export를 확인해 제거했습니다: `isOlympicEventId`, `TETRIS_BOARD_TEXT_LENGTH`, `PUYO_BOARD_TEXT_LENGTH`(온라인 타입·뿌요 로직 두 곳), `COLOR_COUNTS`, `isSettled`, `resolveMockRequestBody`, `resetSelectedDataSource`, `useDiagramVersionQuery`. 훅 제거로 함께 미사용이 된 `getDiagramVersion` API 함수와 `diagramQueryKeys.version` 키도 제거했습니다. 백엔드 `GET /diagrams/{id}/versions/{n}`은 유지하며 [다이어그램 문서](diagram-designer.md)의 미구현 안내를 맞췄습니다.

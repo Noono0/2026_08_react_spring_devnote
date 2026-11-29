@@ -15,17 +15,14 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.FileSystemResource;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.mock.web.MockCookie;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
@@ -55,7 +52,6 @@ class TodoPushIntegrationTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
-    @Autowired DataSource dataSource;
     @MockitoBean WebPushTransport transport;
 
     private Instant time;
@@ -166,15 +162,6 @@ class TodoPushIntegrationTest {
         }
         mvc.perform(post("/api/v1/board-todos/push/subscription").session(own).contentType(MediaType.APPLICATION_JSON)
             .content("{\"expectedOwnerKey\":\"member:2\",\"endpoint\":\"https://127.0.0.1/private\"}")).andExpect(status().isBadRequest());
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM board_todo_push_subscriptions", Long.class)).isEqualTo(1);
-    }
-    @Test void migrationIsRepeatableWithoutLosingSchedulesOrSubscriptions() throws Exception {
-        var row = create(); device(session(2), "migration");
-        try (var connection = dataSource.getConnection()) {
-            var migration = new FileSystemResource("../scripts/migrations/2026-11-16-todo-web-push.sql");
-            ScriptUtils.executeSqlScript(connection, migration); ScriptUtils.executeSqlScript(connection, migration);
-        }
-        assertThat(todos.detail(TodoOwner.member(2L), row.todoId()).reminders()).hasSize(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM board_todo_push_subscriptions", Long.class)).isEqualTo(1);
     }
 }
